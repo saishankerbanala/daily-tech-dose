@@ -1,0 +1,26 @@
+name: SEO meta
+on:
+  push:
+    branches: [main]
+    paths: ['*.html', '.github/workflows/seo-meta.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  seo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add missing SEO meta tags
+        run: |
+          for f in *.html; do grep -q 'rel="icon"' "$f" || sed -i 's|</head>|<link rel="icon" href="favicon.svg" type="image/svg+xml">\n<meta name="theme-color" content="#0b1220">\n<link rel="alternate" type="application/rss+xml" title="Daily Tech Dose RSS" href="https://saishankerbanala.github.io/daily-tech-dose/feed.xml">\n<meta property="og:locale" content="en_GB">\n<meta property="og:image" content="https://saishankerbanala.github.io/daily-tech-dose/favicon.svg">\n<meta name="twitter:image" content="https://saishankerbanala.github.io/daily-tech-dose/favicon.svg">\n</head>|' "$f"; done
+          grep -q 'name="description"' index.html || sed -i 's|</head>|<meta name="description" content="Daily Tech Dose: simple tech tips, buying guides and troubleshooting by Shanker.">\n</head>|' index.html
+          grep -q 'rel="canonical"' index.html || sed -i 's|</head>|<link rel="canonical" href="https://saishankerbanala.github.io/daily-tech-dose/">\n</head>|' index.html
+          grep -q 'name="robots"' index.html || sed -i 's|</head>|<meta name="robots" content="index, follow, max-image-preview:large">\n</head>|' index.html
+          grep -q 'property="og:title"' index.html || sed -i 's|</head>|<meta property="og:type" content="website">\n<meta property="og:site_name" content="Daily Tech Dose">\n<meta property="og:title" content="Tech Tips by Shanker - Simple Tech, Explained Simply">\n<meta property="og:description" content="Simple tech tips, buying guides and troubleshooting by Shanker.">\n<meta property="og:url" content="https://saishankerbanala.github.io/daily-tech-dose/">\n<meta name="twitter:card" content="summary">\n</head>|' index.html
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- *.html
+          git diff --cached --quiet || (git commit -m "Add missing SEO meta tags" && git push)
