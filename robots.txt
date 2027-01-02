@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://saishankerbanala.github.io/daily-tech-dose/sitemap.xml
+
+
